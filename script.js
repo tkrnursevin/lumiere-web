@@ -6,6 +6,8 @@ const filterButtons = document.querySelectorAll(".filter-button");
 const searchInput = document.getElementById("product-search");
 const sortSelect = document.getElementById("sort-select");
 const backToTopBtn = document.getElementById("back-to-top");
+const loadMoreContainer = document.getElementById("load-more-container");
+const loadMoreBtn = document.getElementById("load-more-btn");
 
 // Modal elemanları
 const productModal = document.getElementById("product-modal");
@@ -24,6 +26,12 @@ let activeCategory = "all";
 let searchTerm = "";
 let sortOrder = "default";
 let currentModalUrl = SHOPIER_STORE_URL;
+let isExpanded = false;
+
+// Ekran boyutuna göre ilk iki sıradaki ürün sayısını belirle (Mobil: 2, Masaüstü: 6)
+function getInitialVisibleCount() {
+    return window.innerWidth <= 768 ? 2 : 6;
+}
 
 // XSS koruması
 function escapeHTML(value) {
@@ -86,7 +94,7 @@ function getCategoryLabel(category) {
 }
 
 // Yükleme sırasında Skeleton kartları göster
-function renderSkeletons(count = 6) {
+function renderSkeletons(count = getInitialVisibleCount()) {
     productList.innerHTML = Array.from({ length: count })
         .map(() => `
             <article class="product-card skeleton-card" aria-hidden="true">
@@ -108,7 +116,7 @@ function renderSkeletons(count = 6) {
 // Ürün detay modalını aç
 function openProductModal(product) {
     const name = product.title || "İsimsiz Ürün";
-    const description = product.description?.trim() || "El emeğiyle özenle hazırlanmış özgün Lumière tasarımı. Detaylı ölçü ve ip bilgisi için Shopier ürün sayfasını inceleyebilir veya Instagram üzerinden bize ulaşabilirsin.";
+    const description = product.description?.trim() || "El emeğiyle özenle hazırlanmış özgün Lumière tasarımı.";
     const image = getSafeUrl(product.image);
     const productUrl = getSafeUrl(product.url);
     const price = formatPrice(product.price);
@@ -232,19 +240,39 @@ function renderProducts() {
                 Aradığın kriterlere uygun bir model bulamadık. Filtreleri sıfırlamayı deneyebilirsin.
             </p>
         `;
+        if (loadMoreContainer) loadMoreContainer.style.display = "none";
         return;
     }
 
-    productList.innerHTML = filteredProducts
+    const initialLimit = getInitialVisibleCount();
+    const hasMore = filteredProducts.length > initialLimit;
+    const visibleProducts = isExpanded
+        ? filteredProducts
+        : filteredProducts.slice(0, initialLimit);
+
+    productList.innerHTML = visibleProducts
         .map((product, index) => createProductCard(product, index))
         .join("");
+
+    // Devamını Görüntüle / Daha Az Göster butonunu yönet
+    if (loadMoreContainer && loadMoreBtn) {
+        if (hasMore) {
+            loadMoreContainer.style.display = "flex";
+            const remainingCount = filteredProducts.length - initialLimit;
+            loadMoreBtn.textContent = isExpanded
+                ? "Daha Az Göster"
+                : `Devamını Görüntüle (+${remainingCount})`;
+        } else {
+            loadMoreContainer.style.display = "none";
+        }
+    }
 
     // Görsel, başlık veya Detay butonuna tıklanınca modalı aç
     document.querySelectorAll(".quick-view-trigger").forEach(el => {
         el.addEventListener("click", () => {
             const idx = Number(el.dataset.index);
-            if (filteredProducts[idx]) {
-                openProductModal(filteredProducts[idx]);
+            if (visibleProducts[idx]) {
+                openProductModal(visibleProducts[idx]);
             }
         });
     });
@@ -252,7 +280,7 @@ function renderProducts() {
 
 // Shopier API üzerinden ürünleri yükle
 async function loadProducts() {
-    renderSkeletons(6);
+    renderSkeletons();
 
     try {
         const response = await fetch("/api/products");
@@ -277,12 +305,13 @@ async function loadProducts() {
     }
 }
 
-// Kategori butonları
+// Olay dinleyicileri
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
         filterButtons.forEach(item => item.classList.remove("active"));
         button.classList.add("active");
         activeCategory = button.dataset.filter;
+        isExpanded = false;
         renderProducts();
     });
 });
@@ -290,6 +319,7 @@ filterButtons.forEach(button => {
 if (searchInput) {
     searchInput.addEventListener("input", () => {
         searchTerm = searchInput.value.trim().toLocaleLowerCase("tr-TR");
+        isExpanded = false;
         renderProducts();
     });
 }
@@ -297,7 +327,18 @@ if (searchInput) {
 if (sortSelect) {
     sortSelect.addEventListener("change", () => {
         sortOrder = sortSelect.value;
+        isExpanded = false;
         renderProducts();
+    });
+}
+
+if (loadMoreBtn) {
+    loadMoreBtn.addEventListener("click", () => {
+        isExpanded = !isExpanded;
+        renderProducts();
+        if (!isExpanded) {
+            document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
+        }
     });
 }
 
