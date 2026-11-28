@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Lumière — İlmek ilmek elde örülen özgün çanta ve aksesuar tasarımları.">
+    <meta name="description" content="Lumière — El emeğiyle hazırlanan özgün tasarımlar.">
     <title>Lumière | Handmade Collection</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -15,15 +15,10 @@
         <a href="#home" class="logo">LUMIÈRE</a>
 
         <nav class="nav-links">
-            <a href="#home">Ana Sayfa</a>
-            <a href="#collection">Koleksiyon</a>
-            <a href="#about">Hikâyemiz</a>
-            <a href="#custom-order">Özel Sipariş</a>
-            <a href="#contact">İletişim</a>
-            <a href="https://www.shopier.com/lumierecollection"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="nav-shop-link">Shopier ↗</a>
+            <a href="#home">Home</a>
+            <a href="#collection">Collection</a>
+            <a href="#about">Our Story</a>
+            <a href="#contact">Contact</a>
         </nav>
     </header>
 
@@ -32,24 +27,24 @@
     <main>
         <section class="hero" id="home">
             <div class="hero-content">
-                <span class="hero-subtitle">HANDMADE IN ISTANBUL</span>
+                <span class="hero-subtitle">HANDMADE WITH LOVE</span>
 
-                <h1>Yavaş üretim,<br>zamansız dokular.</h1>
+                <h1>Her detayında<br>bir hikâye.</h1>
 
                 <p>
-                    Fabrikasyon hızından uzak, her ilmeği elde örülen sade ve karakterli parçalar.
-                    Günlük stiline doğal bir sıcaklık katmak için tasarlandı.
+                    Özenle hazırlanan, kendine özgü tasarımlarla
+                    günlük stiline küçük dokunuşlar kat.
                 </p>
 
                 <div class="hero-actions">
                     <a href="#collection" class="main-button">
-                        Koleksiyonu İncele
+                        Koleksiyonu Keşfet
                     </a>
                     <a href="https://www.shopier.com/lumierecollection"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="secondary-button">
-                        Shopier'de Alışveriş Yap ↗
+                        Shopier'de Alışveriş Yap
                     </a>
                 </div>
             </div>
@@ -63,9 +58,9 @@
         <!-- COLLECTION -->
         <section class="collection section" id="collection">
             <div class="section-heading">
-                <span class="section-subtitle">COLLECTION</span>
-                <h2>El Yapımı Seçki</h2>
-                <p>Sınırlı sayıda hazırlanan modellerimizi incelemek için kartların üzerine tıklayabilirsin.</p>
+                <span class="section-subtitle">OUR COLLECTION</span>
+                <h2>Seçili Tasarımlar</h2>
+                <p>Senin için özenle hazırlanan parçaları keşfet.</p>
             </div>
 
             <div class="collection-toolbar">
@@ -87,16 +82,14 @@
                         <input
                             type="search"
                             id="product-search"
-                            placeholder="Model veya ip türü ara..."
+                            placeholder="Ürün ara..."
                             aria-label="Ürün ara"
                         >
                     </div>
                 </div>
             </div>
 
-            <div id="product-list" class="product-grid">
-                <!-- Skeleton kartlar JS ile otomatik yüklenir -->
-            </div>
+            <div id="product-list" class="product-grid"></div>
 
             <div class="collection-footer">
                 <a
@@ -105,7 +98,7 @@
                     rel="noopener noreferrer"
                     class="secondary-button"
                 >
-                    Tüm Mağazayı Shopier'de Aç ↗
+                    Tüm ürünleri Shopier'de gör
                 </a>
             </div>
         </section>
@@ -114,60 +107,26 @@
         <!-- ABOUT -->
         <section class="about section" id="about">
             <div class="about-image">
-                <img src="images/kahverengi-clutch.jpeg" alt="Lumière el örgüsü tasarım süreci">
+                <img src="images/kahverengi-clutch.jpeg" alt="Lumière el yapımı tasarım">
             </div>
 
             <div class="about-content">
                 <span class="section-subtitle">OUR STORY</span>
-                <h2>İlmek ilmek,<br>acele etmeden.</h2>
+                <h2>Küçük detaylar,<br>özel hikâyeler.</h2>
 
                 <p>
-                    Lumière, doğal dokulara ve el işçiliğine duyulan merakla başlayan kişisel bir üretim yolculuğu.
-                    Rafya, penye ve makrome iplerle hazırlanan her çanta; tek tek elde örülüyor,
-                    bu yüzden hiçbir parça birbirinin birebir kopyası olmuyor.
+                    Lumière, el emeğinin ve özgün tasarımların
+                    bir araya geldiği küçük bir hikâye.
+                    Her parça, özenle ve sevgiyle hazırlanıyor.
                 </p>
 
-                <p>
-                    Amacımız sezonluk trendlere kapılmak yerine, yıllarca severek kullanabileceğin
-                    sade ve özgün eşlikçiler üretmek.
-                </p>
-
-                <a href="https://www.instagram.com/lumiere.collectionn/"
-                   target="_blank"
-                   rel="noopener noreferrer"
-                   class="text-link">Üretim sürecini Instagram'da takip et ↗</a>
-            </div>
-        </section>
-
-
-        <!-- CUSTOM ORDER & CONTACT CTA -->
-        <section class="custom-order section" id="custom-order">
-            <div class="custom-order-box">
-                <span class="section-subtitle">CUSTOM ORDERS</span>
-                <h2>Aklında farklı bir renk<br>veya ölçü mü var?</h2>
-                <p>
-                    Beğendiğin bir modeli farklı bir ip dokusunda veya senin için özel bir renkte hazırlamamı istersen
-                    Instagram üzerinden mesaj atabilir ya da doğrudan e-posta gönderebilirsin.
-                </p>
-
-                <div class="custom-order-actions">
-                    <a href="https://www.instagram.com/lumiere.collectionn/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="main-button">
-                        Instagram'dan Yaz ↗
-                    </a>
-                    <a href="mailto:lumiereecollectionn@gmail.com?subject=Lumière%20Özel%20Sipariş%20Bilgisi"
-                       class="secondary-button">
-                        E-posta Gönder
-                    </a>
-                </div>
+                <a href="#contact" class="text-link">Bizi daha yakından tanı</a>
             </div>
         </section>
     </main>
 
 
-    <!-- PRODUCT QUICK VIEW MODAL -->
+    <!-- PRODUCT DETAIL MODAL -->
     <div id="product-modal" class="modal-overlay" aria-hidden="true">
         <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <button id="modal-close" class="modal-close" aria-label="Kapat">&times;</button>
@@ -182,10 +141,6 @@
                     <h3 id="modal-title"></h3>
                     <p id="modal-price" class="modal-price"></p>
                     <p id="modal-description" class="modal-description"></p>
-
-                    <div class="modal-note">
-                        El emeğiyle sınırlı stokla veya sipariş üzerine hazırlanır. Güvenli ödeme ve kargo takibi Shopier altyapısıyla sağlanır.
-                    </div>
 
                     <div id="modal-action" class="modal-action"></div>
                     <button id="modal-copy-link" type="button" class="copy-link-btn">Ürün Bağlantısını Kopyala</button>
@@ -204,7 +159,7 @@
         <div class="footer-content">
             <div>
                 <a href="#home" class="footer-logo">LUMIÈRE</a>
-                <p>İstanbul'da el emeğiyle tasarlandı ve örüldü.</p>
+                <p>El emeğiyle, özenle.</p>
             </div>
 
             <div class="footer-links">
@@ -212,14 +167,14 @@
                    target="_blank" rel="noopener noreferrer">Instagram</a>
 
                 <a href="https://www.shopier.com/lumierecollection"
-                   target="_blank" rel="noopener noreferrer">Shopier Mağazası</a>
+                   target="_blank" rel="noopener noreferrer">Shopier</a>
 
-                <a href="mailto:lumiereecollectionn@gmail.com">lumiereecollectionn@gmail.com</a>
+                <a href="mailto:lumiereecollectionn@gmail.com">E-posta</a>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>© 2026 Lumière Handmade Collection.</p>
+            <p>© 2026 Lumière. Tüm hakları saklıdır.</p>
         </div>
     </footer>
 
