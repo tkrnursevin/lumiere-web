@@ -5,6 +5,7 @@ const productList = document.getElementById("product-list");
 const filterButtons = document.querySelectorAll(".filter-button");
 const searchInput = document.getElementById("product-search");
 const sortSelect = document.getElementById("sort-select");
+const backToTopBtn = document.getElementById("back-to-top");
 
 // Modal elemanları
 const productModal = document.getElementById("product-modal");
@@ -15,12 +16,14 @@ const modalTitle = document.getElementById("modal-title");
 const modalPrice = document.getElementById("modal-price");
 const modalDescription = document.getElementById("modal-description");
 const modalAction = document.getElementById("modal-action");
+const modalCopyLinkBtn = document.getElementById("modal-copy-link");
 
 // Durum değişkenleri
 let products = [];
 let activeCategory = "all";
 let searchTerm = "";
 let sortOrder = "default";
+let currentModalUrl = SHOPIER_STORE_URL;
 
 // XSS koruması
 function escapeHTML(value) {
@@ -102,21 +105,26 @@ function renderSkeletons(count = 6) {
         .join("");
 }
 
-// Modal aç
+// Ürün detay modalını aç
 function openProductModal(product) {
     const name = product.title || "İsimsiz Ürün";
-    const description = product.description || "El emeğiyle özenle hazırlanmış Lumière tasarımı.";
+    const description = product.description?.trim() || "El emeğiyle özenle hazırlanmış özgün Lumière tasarımı. Detaylı ölçü ve ip bilgisi için Shopier ürün sayfasını inceleyebilir veya Instagram üzerinden bize ulaşabilirsin.";
     const image = getSafeUrl(product.image);
     const productUrl = getSafeUrl(product.url);
     const price = formatPrice(product.price);
     const available = isProductAvailable(product.stockStatus);
 
+    currentModalUrl = productUrl;
     modalImg.src = image;
     modalImg.alt = name;
     modalCategory.textContent = getCategoryLabel(product.category);
     modalTitle.textContent = name;
     modalPrice.textContent = price;
     modalDescription.textContent = description;
+
+    if (modalCopyLinkBtn) {
+        modalCopyLinkBtn.textContent = "Ürün Bağlantısını Kopyala";
+    }
 
     modalAction.innerHTML = available
         ? `<a href="${escapeHTML(productUrl)}" target="_blank" rel="noopener noreferrer" class="main-button modal-buy-btn">Shopier'de Güvenli Satın Al ↗</a>`
@@ -127,7 +135,7 @@ function openProductModal(product) {
     document.body.style.overflow = "hidden";
 }
 
-// Modal kapat
+// Modalı kapat
 function closeProductModal() {
     productModal.classList.remove("open");
     productModal.setAttribute("aria-hidden", "true");
@@ -166,16 +174,24 @@ function createProductCard(product, index) {
                 <div class="product-footer">
                     <span class="product-price">${escapeHTML(price)}</span>
 
-                    ${
-                        available
-                            ? `<a
-                                href="${escapeHTML(productUrl)}"
-                                class="buy-button"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >Shopier'de Al ↗</a>`
-                            : `<span class="sold-out">Tükendi</span>`
-                    }
+                    <div class="card-actions">
+                        <button
+                            type="button"
+                            class="detail-button quick-view-trigger"
+                            data-index="${index}"
+                        >Detay</button>
+
+                        ${
+                            available
+                                ? `<a
+                                    href="${escapeHTML(productUrl)}"
+                                    class="buy-button"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >Shopier'de Al ↗</a>`
+                                : `<span class="sold-out">Tükendi</span>`
+                        }
+                    </div>
                 </div>
             </div>
         </article>
@@ -223,7 +239,7 @@ function renderProducts() {
         .map((product, index) => createProductCard(product, index))
         .join("");
 
-    // Kart görseli veya başlığına tıklanınca modalı aç
+    // Görsel, başlık veya Detay butonuna tıklanınca modalı aç
     document.querySelectorAll(".quick-view-trigger").forEach(el => {
         el.addEventListener("click", () => {
             const idx = Number(el.dataset.index);
@@ -261,7 +277,7 @@ async function loadProducts() {
     }
 }
 
-// Olay dinleyicileri
+// Kategori butonları
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
         filterButtons.forEach(item => item.classList.remove("active"));
@@ -292,6 +308,32 @@ if (modalClose) {
 if (productModal) {
     productModal.addEventListener("click", (e) => {
         if (e.target === productModal) closeProductModal();
+    });
+}
+
+if (modalCopyLinkBtn) {
+    modalCopyLinkBtn.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(currentModalUrl);
+            modalCopyLinkBtn.textContent = "Bağlantı Kopyalandı ✓";
+            setTimeout(() => {
+                modalCopyLinkBtn.textContent = "Ürün Bağlantısını Kopyala";
+            }, 2200);
+        } catch {
+            modalCopyLinkBtn.textContent = "Kopyalanamadı";
+        }
+    });
+}
+
+window.addEventListener("scroll", () => {
+    if (backToTopBtn) {
+        backToTopBtn.classList.toggle("visible", window.scrollY > 450);
+    }
+});
+
+if (backToTopBtn) {
+    backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
     });
 }
 
