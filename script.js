@@ -1,17 +1,28 @@
-
 const SHOPIER_STORE_URL = "https://www.shopier.com/lumierecollection";
 
 // HTML elemanları
 const productList = document.getElementById("product-list");
 const filterButtons = document.querySelectorAll(".filter-button");
 const searchInput = document.getElementById("product-search");
+const sortSelect = document.getElementById("sort-select");
 
-// Ürünler
+// Modal elemanları
+const productModal = document.getElementById("product-modal");
+const modalClose = document.getElementById("modal-close");
+const modalImg = document.getElementById("modal-img");
+const modalCategory = document.getElementById("modal-category");
+const modalTitle = document.getElementById("modal-title");
+const modalPrice = document.getElementById("modal-price");
+const modalDescription = document.getElementById("modal-description");
+const modalAction = document.getElementById("modal-action");
+
+// Durum değişkenleri
 let products = [];
 let activeCategory = "all";
 let searchTerm = "";
+let sortOrder = "default";
 
-// HTML içeriğini güvenli şekilde göstermek için
+// XSS koruması
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (char) => {
         const entities = {
@@ -21,7 +32,6 @@ function escapeHTML(value) {
             '"': "&quot;",
             "'": "&#039;"
         };
-
         return entities[char];
     });
 }
@@ -30,25 +40,21 @@ function escapeHTML(value) {
 function getSafeUrl(url) {
     try {
         const parsedUrl = new URL(url);
-
         if (parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:") {
             return parsedUrl.href;
         }
     } catch {
         // Geçersiz bağlantı varsa mağaza bağlantısı kullanılacak.
     }
-
     return SHOPIER_STORE_URL;
 }
 
 // Fiyat biçimlendirme
 function formatPrice(price) {
     const amount = Number(price);
-
-    if (!Number.isFinite(amount)) {
-        return "Fiyat bilgisi için Shopier'i ziyaret edin";
+    if (!Number.isFinite(amount) || amount <= 0) {
+        return "Fiyat için Shopier'e göz at";
     }
-
     return new Intl.NumberFormat("tr-TR", {
         style: "currency",
         currency: "TRY",
@@ -56,52 +62,104 @@ function formatPrice(price) {
     }).format(amount);
 }
 
-// Ürünün stok durumunu kontrol et
+// Stok kontrolü
 function isProductAvailable(stockStatus) {
-    if (typeof stockStatus === "boolean") {
-        return stockStatus;
-    }
-
-    if (typeof stockStatus === "number") {
-        return stockStatus > 0;
-    }
+    if (typeof stockStatus === "boolean") return stockStatus;
+    if (typeof stockStatus === "number") return stockStatus > 0;
 
     const status = String(stockStatus ?? "").toLowerCase();
+    return !["out_of_stock", "outofstock", "sold_out", "sold out", "false", "0", "stokta yok"].includes(status);
+}
 
-    if (
-        ["out_of_stock", "outofstock", "sold_out", "sold out", "false", "0", "stokta yok"].includes(status)
-    ) {
-        return false;
-    }
+// Kategori etiketini Türkçeleştir
+function getCategoryLabel(category) {
+    const labels = {
+        canta: "Çanta",
+        aksesuar: "Aksesuar",
+        taki: "Takı",
+        diger: "Özel Tasarım"
+    };
+    return labels[category] || "El Yapımı";
+}
 
-    return true;
+// Yükleme sırasında Skeleton kartları göster
+function renderSkeletons(count = 6) {
+    productList.innerHTML = Array.from({ length: count })
+        .map(() => `
+            <article class="product-card skeleton-card" aria-hidden="true">
+                <div class="product-image skeleton-box"></div>
+                <div class="product-info">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line title"></div>
+                    <div class="skeleton-line"></div>
+                    <div class="product-footer">
+                        <div class="skeleton-line price"></div>
+                        <div class="skeleton-line btn"></div>
+                    </div>
+                </div>
+            </article>
+        `)
+        .join("");
+}
+
+// Modal aç
+function openProductModal(product) {
+    const name = product.title || "İsimsiz Ürün";
+    const description = product.description || "El emeğiyle özenle hazırlanmış Lumière tasarımı.";
+    const image = getSafeUrl(product.image);
+    const productUrl = getSafeUrl(product.url);
+    const price = formatPrice(product.price);
+    const available = isProductAvailable(product.stockStatus);
+
+    modalImg.src = image;
+    modalImg.alt = name;
+    modalCategory.textContent = getCategoryLabel(product.category);
+    modalTitle.textContent = name;
+    modalPrice.textContent = price;
+    modalDescription.textContent = description;
+
+    modalAction.innerHTML = available
+        ? `<a href="${escapeHTML(productUrl)}" target="_blank" rel="noopener noreferrer" class="main-button modal-buy-btn">Shopier'de Güvenli Satın Al ↗</a>`
+        : `<span class="sold-out">Bu parça şu an tükendi</span>`;
+
+    productModal.classList.add("open");
+    productModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+}
+
+// Modal kapat
+function closeProductModal() {
+    productModal.classList.remove("open");
+    productModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
 }
 
 // Ürün kartı oluştur
-function createProductCard(product) {
+function createProductCard(product, index) {
     const name = escapeHTML(product.title || "İsimsiz Ürün");
     const description = escapeHTML(product.description || "");
-    const category = escapeHTML(product.category || "diger");
+    const categoryLabel = escapeHTML(getCategoryLabel(product.category));
     const image = getSafeUrl(product.image);
     const productUrl = getSafeUrl(product.url);
     const price = formatPrice(product.price);
     const available = isProductAvailable(product.stockStatus);
 
     return `
-        <article class="product-card">
-            <div class="product-image">
+        <article class="product-card" data-index="${index}">
+            <div class="product-image quick-view-trigger" data-index="${index}" title="Detayları incele">
                 <img
                     src="${image}"
                     alt="${name}"
                     loading="lazy"
                     onerror="this.style.display='none'"
                 >
+                <span class="quick-view-badge">Detayları Gör</span>
             </div>
 
             <div class="product-info">
-                <span class="product-category">${category}</span>
+                <span class="product-category">${categoryLabel}</span>
 
-                <h3 class="product-name">${name}</h3>
+                <h3 class="product-name quick-view-trigger" data-index="${index}">${name}</h3>
 
                 <p class="product-description">${description}</p>
 
@@ -115,7 +173,7 @@ function createProductCard(product) {
                                 class="buy-button"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >Ürünü İncele</a>`
+                            >Shopier'de Al ↗</a>`
                             : `<span class="sold-out">Tükendi</span>`
                     }
                 </div>
@@ -124,18 +182,16 @@ function createProductCard(product) {
     `;
 }
 
-// Ürünleri ekrana getir
+// Ürünleri filtrele, sırala ve ekrana bas
 function renderProducts() {
     let filteredProducts = [...products];
 
-    // Kategori filtresi
     if (activeCategory !== "all") {
         filteredProducts = filteredProducts.filter(
             product => product.category === activeCategory
         );
     }
 
-    // Arama filtresi
     if (searchTerm) {
         filteredProducts = filteredProducts.filter(product => {
             const searchableText = `
@@ -148,35 +204,45 @@ function renderProducts() {
         });
     }
 
+    if (sortOrder === "price-asc") {
+        filteredProducts.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    } else if (sortOrder === "price-desc") {
+        filteredProducts.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    }
+
     if (filteredProducts.length === 0) {
         productList.innerHTML = `
             <p class="empty-message">
-                Aradığın kriterlere uygun ürün bulunamadı.
+                Aradığın kriterlere uygun bir model bulamadık. Filtreleri sıfırlamayı deneyebilirsin.
             </p>
         `;
         return;
     }
 
     productList.innerHTML = filteredProducts
-        .map(createProductCard)
+        .map((product, index) => createProductCard(product, index))
         .join("");
+
+    // Kart görseli veya başlığına tıklanınca modalı aç
+    document.querySelectorAll(".quick-view-trigger").forEach(el => {
+        el.addEventListener("click", () => {
+            const idx = Number(el.dataset.index);
+            if (filteredProducts[idx]) {
+                openProductModal(filteredProducts[idx]);
+            }
+        });
+    });
 }
 
 // Shopier API üzerinden ürünleri yükle
 async function loadProducts() {
-    productList.innerHTML = `
-        <p class="loading-message">Koleksiyon yükleniyor...</p>
-    `;
+    renderSkeletons(6);
 
     try {
         const response = await fetch("/api/products");
-
-        if (!response.ok) {
-            throw new Error("Ürünler yüklenemedi.");
-        }
+        if (!response.ok) throw new Error("Ürünler yüklenemedi.");
 
         const data = await response.json();
-
         products = Array.isArray(data)
             ? data
             : Array.isArray(data.products)
@@ -184,42 +250,56 @@ async function loadProducts() {
                 : [];
 
         renderProducts();
-
     } catch (error) {
         console.error("Ürün yükleme hatası:", error);
-
         productList.innerHTML = `
             <p class="error-message">
-                Ürünler şu anda yüklenemiyor.
-                Lütfen daha sonra tekrar dene.
+                Koleksiyon şu an yüklenemiyor. Dilersen tüm ürünlere doğrudan
+                <a href="${SHOPIER_STORE_URL}" target="_blank" rel="noopener noreferrer" class="text-link">Shopier mağazamızdan</a> ulaşabilirsin.
             </p>
         `;
     }
 }
 
-// Kategori butonları
+// Olay dinleyicileri
 filterButtons.forEach(button => {
     button.addEventListener("click", () => {
-        filterButtons.forEach(item => {
-            item.classList.remove("active");
-        });
-
+        filterButtons.forEach(item => item.classList.remove("active"));
         button.classList.add("active");
-
         activeCategory = button.dataset.filter;
-
         renderProducts();
     });
 });
 
-// Ürün arama
 if (searchInput) {
     searchInput.addEventListener("input", () => {
         searchTerm = searchInput.value.trim().toLocaleLowerCase("tr-TR");
-
         renderProducts();
     });
 }
 
-// Sayfa açıldığında ürünleri getir
+if (sortSelect) {
+    sortSelect.addEventListener("change", () => {
+        sortOrder = sortSelect.value;
+        renderProducts();
+    });
+}
+
+if (modalClose) {
+    modalClose.addEventListener("click", closeProductModal);
+}
+
+if (productModal) {
+    productModal.addEventListener("click", (e) => {
+        if (e.target === productModal) closeProductModal();
+    });
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && productModal.classList.contains("open")) {
+        closeProductModal();
+    }
+});
+
+// Başlat
 loadProducts();

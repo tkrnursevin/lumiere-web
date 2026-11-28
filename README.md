@@ -1,20 +1,22 @@
 # Lumière — Handmade Collection E-Commerce Showcase
 
-El emeği çanta ve aksesuar markası **Lumière** için geliştirilmiş, Shopier API entegrasyonlu full-stack ürün vitrini.
+A full-stack e-commerce product showcase built for **Lumière**, an independent handmade crochet and knitwear bag brand, featuring real-time Shopier REST API integration.
 
-## Özellikler
-- **Dinamik Ürün Çekme:** Node.js & Express backend katmanı aracılığıyla Shopier REST API üzerinden gerçek zamanlı ürün, fiyat, stok ve görsel senkronizasyonu.
-- **Güvenli Mimari:** API anahtarlarının (PAT) sunucu tarafında (`.env`) izole edilmesi ve XSS korumalı DOM render yapısı.
-- **Filtreleme & Arama:** Kategori bazlı anlık filtreleme ve Türkçe karakter duyarlı canlı ürün arama.
-- **Responsive Tasarım:** Masaüstü, tablet ve mobil cihazlarla tam uyumlu minimalist arayüz.
+**Live Demo:** [https://lumiere-web-1jil.onrender.com](https://lumiere-web-1jil.onrender.com)
 
-## Kullanılan Teknolojiler
-- **Frontend:** HTML5, CSS3 (Grid, Flexbox, CSS Variables), Vanilla JavaScript (ES6+)
+## Features
+- **Real-Time Product Sync:** Fetches live product listings, pricing, stock availability, and media directly from the Shopier REST API via a Node.js & Express backend layer.
+- **Secure Architecture:** Isolates API credentials (`SHOPIER_PAT`) on the server side using environment variables and implements XSS-safe DOM rendering.
+- **Dynamic Filtering & Search:** Instant category filtering and Turkish locale-aware live product search.
+- **Responsive UI:** Minimalist, warm-toned interface optimized for desktop, tablet, and mobile viewports.
+
+## Tech Stack
+- **Frontend:** HTML5, CSS3 (Grid, Flexbox, Custom Properties), Vanilla JavaScript (ES6+)
 - **Backend:** Node.js, Express.js
-- **Entegrasyon:** Shopier REST API v1
+- **Integration:** Shopier REST API v1
+- **Deployment:** Render (CI/CD via GitHub)
 
-## Kurulum
-1. Repoyu klonlayın: `git clone https://github.com/kullaniciadin/lumiere.git`
-2. Bağımlılıkları yükleyin: `npm install`
-3. `.env` dosyası oluşturup `SHOPIER_PAT=anahtariniz` bilgisini ekleyin.
-4. Sunucuyu başlatın: `npm start`v
+## Local Setup
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/tkrnursevin/lumiere-web.git](https://github.com/tkrnursevin/lumiere-web.git)
