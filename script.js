@@ -20,18 +20,18 @@ const modalDescription = document.getElementById("modal-description");
 const modalAction = document.getElementById("modal-action");
 const modalCopyLinkBtn = document.getElementById("modal-copy-link");
 
+// Ekran boyutuna göre ilk iki sıradaki ürün sayısını belirle (Mobil: 2, Masaüstü: 6)
+function getInitialVisibleCount() {
+    return window.innerWidth <= 768 ? 2 : 6;
+}
+
 // Durum değişkenleri
 let products = [];
 let activeCategory = "all";
 let searchTerm = "";
 let sortOrder = "default";
 let currentModalUrl = SHOPIER_STORE_URL;
-let isExpanded = false;
-
-// Ekran boyutuna göre ilk iki sıradaki ürün sayısını belirle (Mobil: 2, Masaüstü: 6)
-function getInitialVisibleCount() {
-    return window.innerWidth <= 768 ? 2 : 6;
-}
+let visibleCount = getInitialVisibleCount();
 
 // XSS koruması
 function escapeHTML(value) {
@@ -245,10 +245,8 @@ function renderProducts() {
     }
 
     const initialLimit = getInitialVisibleCount();
-    const hasMore = filteredProducts.length > initialLimit;
-    const visibleProducts = isExpanded
-        ? filteredProducts
-        : filteredProducts.slice(0, initialLimit);
+    const visibleProducts = filteredProducts.slice(0, visibleCount);
+    const remainingCount = filteredProducts.length - visibleProducts.length;
 
     productList.innerHTML = visibleProducts
         .map((product, index) => createProductCard(product, index))
@@ -256,12 +254,11 @@ function renderProducts() {
 
     // Devamını Görüntüle / Daha Az Göster butonunu yönet
     if (loadMoreContainer && loadMoreBtn) {
-        if (hasMore) {
+        if (filteredProducts.length > initialLimit) {
             loadMoreContainer.style.display = "flex";
-            const remainingCount = filteredProducts.length - initialLimit;
-            loadMoreBtn.textContent = isExpanded
-                ? "Daha Az Göster"
-                : `Devamını Görüntüle (+${remainingCount})`;
+            loadMoreBtn.textContent = remainingCount > 0
+                ? `Devamını Görüntüle (+${remainingCount})`
+                : "Daha Az Göster";
         } else {
             loadMoreContainer.style.display = "none";
         }
@@ -293,6 +290,7 @@ async function loadProducts() {
                 ? data.products
                 : [];
 
+        visibleCount = getInitialVisibleCount();
         renderProducts();
     } catch (error) {
         console.error("Ürün yükleme hatası:", error);
@@ -311,7 +309,7 @@ filterButtons.forEach(button => {
         filterButtons.forEach(item => item.classList.remove("active"));
         button.classList.add("active");
         activeCategory = button.dataset.filter;
-        isExpanded = false;
+        visibleCount = getInitialVisibleCount();
         renderProducts();
     });
 });
@@ -319,7 +317,7 @@ filterButtons.forEach(button => {
 if (searchInput) {
     searchInput.addEventListener("input", () => {
         searchTerm = searchInput.value.trim().toLocaleLowerCase("tr-TR");
-        isExpanded = false;
+        visibleCount = getInitialVisibleCount();
         renderProducts();
     });
 }
@@ -327,17 +325,28 @@ if (searchInput) {
 if (sortSelect) {
     sortSelect.addEventListener("change", () => {
         sortOrder = sortSelect.value;
-        isExpanded = false;
+        visibleCount = getInitialVisibleCount();
         renderProducts();
     });
 }
 
 if (loadMoreBtn) {
     loadMoreBtn.addEventListener("click", () => {
-        isExpanded = !isExpanded;
-        renderProducts();
-        if (!isExpanded) {
+        const step = getInitialVisibleCount();
+        const totalFiltered = products.filter(product => {
+            const matchesCategory = activeCategory === "all" || product.category === activeCategory;
+            const searchableText = `${product.title || ""} ${product.description || ""} ${product.category || ""}`.toLocaleLowerCase("tr-TR");
+            const matchesSearch = !searchTerm || searchableText.includes(searchTerm);
+            return matchesCategory && matchesSearch;
+        }).length;
+
+        if (visibleCount >= totalFiltered) {
+            visibleCount = step;
+            renderProducts();
             document.getElementById("collection")?.scrollIntoView({ behavior: "smooth" });
+        } else {
+            visibleCount += step;
+            renderProducts();
         }
     });
 }
