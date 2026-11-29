@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
             .map(product => ({
                 id: product.id,
                 title: product.title || product.name || "İsimsiz Ürün",
-                description: product.description || "",
+                description: cleanDescription(product.description || ""),
                 category: getCategory(product),
                 image: getImage(product),
                 price: getPrice(product),
@@ -42,6 +42,19 @@ module.exports = async function handler(req, res) {
         return res.status(500).json({ error: "Sunucu hatasi" });
     }
 };
+
+function cleanDescription(rawHtml) {
+    return String(rawHtml)
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<\/p>/gi, " ")
+        .replace(/<[^>]*>/g, "")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#039;/gi, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
 function getCategory(product) {
     const text = `${product.title || ""} ${product.category || ""}`.toLocaleLowerCase("tr-TR");
@@ -59,8 +72,23 @@ function getImage(product) {
 }
 
 function getPrice(product) {
-    if (typeof product.price === "object" && product.price !== null) {
-        return Number(product.price.price || product.price.amount || 0);
+    const candidates = [
+        product.priceData?.price,
+        product.priceData?.amount,
+        product.price?.price,
+        product.price?.amount,
+        product.price,
+        product.variants?.[0]?.priceData?.price,
+        product.variants?.[0]?.price
+    ];
+
+    for (const val of candidates) {
+        if (val !== undefined && val !== null && val !== "") {
+            const parsed = Number(String(val).replace(",", "."));
+            if (Number.isFinite(parsed) && parsed > 0) {
+                return parsed;
+            }
+        }
     }
-    return Number(product.price || 0);
+    return 0;
 }
