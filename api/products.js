@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
     const token = process.env.SHOPIER_PAT;
 
     if (!token) {
@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     } catch (error) {
         return res.status(500).json({ error: "Sunucu hatasi" });
     }
-}
+};
 
 function getCategory(product) {
     const text = `${product.title || ""} ${product.category || ""}`.toLocaleLowerCase("tr-TR");
