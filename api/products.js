@@ -6,19 +6,47 @@ module.exports = async function handler(req, res) {
     }
 
     try {
-        const response = await fetch("https://api.shopier.com/v1/products", {
-            headers: {
-                Authorization: `Bearer ${token}`,
-                Accept: "application/json"
-            }
-        });
+        let allRawProducts = [];
+        let page = 1;
+        let hasMore = true;
 
-        if (!response.ok) {
-            return res.status(response.status).json({ error: "Shopier API hatasi" });
+        while (hasMore) {
+            const response = await fetch(`https://api.shopier.com/v1/products?limit=50&page=${page}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/json"
+                }
+            });
+
+            if (!response.ok) {
+                if (page === 1) {
+                    return res.status(response.status).json({ error: "Shopier API hatasi" });
+                }
+                break;
+            }
+
+            const data = await response.json();
+            const pageProducts = Array.isArray(data) ? data : (data.products || []);
+
+            if (pageProducts.length === 0) {
+                hasMore = false;
+            } else {
+                allRawProducts = allRawProducts.concat(pageProducts);
+                if (pageProducts.length < 10) {
+                    hasMore = false;
+                } else {
+                    page++;
+                }
+            }
         }
 
-        const data = await response.json();
-        const rawProducts = Array.isArray(data) ? data : (data.products || []);
+        const uniqueProductsMap = new Map();
+        for (const item of allRawProducts) {
+            if (item && item.id) {
+                uniqueProductsMap.set(item.id, item);
+            }
+        }
+        const rawProducts = Array.from(uniqueProductsMap.values());
 
         const products = rawProducts
             .filter(product => {
